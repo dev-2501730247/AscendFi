@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Name is required'],
       trim: true,
+      maxlength: 100,
     },
     email: {
       type: String,
@@ -16,7 +17,7 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      // Optional to support OAuth-only users
+      select: false,
     },
     role: {
       type: String,
@@ -25,7 +26,6 @@ const userSchema = new mongoose.Schema(
     },
     githubId: {
       type: String,
-      sparse: true,
     },
   },
   {
@@ -33,8 +33,6 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Indexes for faster lookups
-userSchema.index({ email: 1 });
-userSchema.index({ githubId: 1 }, { sparse: true });
+userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('User', userSchema);

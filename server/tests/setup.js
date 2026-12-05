@@ -1,0 +1,9 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test-only-jwt-secret-0123456789abcdef0123456789abcdef';
+process.env.FRONTEND_URL = 'http://localhost:5173';
+process.env.COOKIE_SAME_SITE = 'lax';
+process.env.COOKIE_SECURE = 'false';
+process.env.GITHUB_CLIENT_ID = '';
+process.env.GITHUB_CLIENT_SECRET = '';
+process.env.ALLOWED_ORIGINS = '';
+process.env.TRUST_PROXY = '';
