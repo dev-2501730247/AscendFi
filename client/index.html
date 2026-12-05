@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="botanical-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AscendFi — track spending, manage monthly budgets and understand your financial progress."
+    />
+    <meta name="theme-color" content="#202923" />
+    <title>AscendFi — Track. Manage. Ascend.</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ascendfi-theme');
+          var themes = ['botanical-dark', 'warm-linen', 'midnight', 'ocean-mist'];
+          if (themes.indexOf(saved) !== -1) {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'botanical-dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
