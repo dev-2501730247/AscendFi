@@ -160,7 +160,8 @@ AscendFi/
 ├── package.json                 # Render build/start scripts
 ├── docs/
 │   ├── API.md
-│   └── DATABASE.md
+│   ├── DATABASE.md
+│   └── screenshots/              # README gallery captures
 ├── design/                      # UI reference images, not app screenshots
 │   ├── dashboard-reference.png
 │   └── theme-reference.png
@@ -435,18 +436,83 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for the full Render and Atlas checklist.
 
 ## Screenshots
 
-Final application screenshots have not yet been committed. The files below are
-placeholders for captures from the live application. The images in `design/` are
-design references, not submitted application screenshots.
+Captures from the deployed application are stored under `docs/screenshots/`.
+The images in `design/` are design references and are not part of this gallery.
 
-| Screen | Placeholder path | Status |
-| --- | --- | --- |
-| Dashboard | `docs/screenshots/dashboard.png` | To capture |
-| Transactions and CSV export | `docs/screenshots/transactions.png` | To capture |
-| Budgets and alerts | `docs/screenshots/budgets.png` | To capture |
-| Analytics | `docs/screenshots/analytics.png` | To capture |
-| Settings and four themes | `docs/screenshots/settings-themes.png` | To capture |
-| Admin overview | `docs/screenshots/admin.png` | To capture |
+> **Privacy review required before publication.** These captures use a live
+> account walkthrough. `Settings.png` exposes the account holder's full name and
+> email address, and `email-alerts.png` includes the recipient name plus a
+> partially redacted sender address. The authenticated screens also display
+> transaction, budget and analytics values. Replace this data with a demo account
+> or redact it before publishing the screenshots.
+
+### Dashboard
+
+The financial overview combines a period selector, summary cards, cash-flow
+chart, monthly budget progress and recent transactions.
+
+<img src="docs/screenshots/Dashboard.png" alt="AscendFi dashboard with financial summary cards, cash-flow chart, budgets and recent transactions" width="100%" />
+
+### Transactions
+
+Transaction history with type, category and date filters, sortable columns,
+row-count controls and CSV export.
+
+<img src="docs/screenshots/Transactions.png" alt="AscendFi transaction history with filters and CSV export button" width="100%" />
+
+### Budgets
+
+Monthly category budgets showing the limit, spending, remaining balance,
+utilization and over-budget status.
+
+<img src="docs/screenshots/Budgets.png" alt="AscendFi monthly budgets with spending progress and over-budget indicators" width="100%" />
+
+### Analytics
+
+Date-range analysis with income, expenses, net balance, savings rate, cash-flow
+trends and expense category distribution.
+
+<img src="docs/screenshots/Analytics.png" alt="AscendFi analytics with date range, summary cards, trend chart and category breakdown" width="100%" />
+
+### Real-time budget alert
+
+An in-app Socket.IO notification appears when spending reaches a budget limit;
+the transaction confirmation toast is shown at the same time.
+
+<img src="docs/screenshots/budget-alert.png" alt="AscendFi real-time budget limit alert and transaction confirmation toasts" width="100%" />
+
+### Email budget notification
+
+The transactional budget email summarizes the category, month, budget limit,
+amount spent and utilization percentage.
+
+<img src="docs/screenshots/email-alerts.png" alt="AscendFi budget limit email with spending summary" width="100%" />
+
+### Sign in
+
+Email and password sign-in with a GitHub OAuth alternative.
+
+<img src="docs/screenshots/login.png" alt="AscendFi sign-in page with email, password and GitHub OAuth options" width="100%" />
+
+### Create account
+
+Registration with password requirements and a GitHub OAuth alternative.
+
+<img src="docs/screenshots/Register.png" alt="AscendFi account registration page with password guidance and GitHub OAuth option" width="100%" />
+
+### Settings and themes
+
+Profile details, member and session information, sign-out and the four
+selectable themes: Botanical Dark, Warm Linen, Midnight and Ocean Mist.
+
+<img src="docs/screenshots/Settings.png" alt="AscendFi settings page showing profile, four themes and sign-out" width="100%" />
+
+### Responsive mobile dashboard
+
+The dashboard adapts to a narrow viewport with stacked summary cards and a
+scrollable cash-flow section.
+
+<img src="docs/screenshots/mobile.png" alt="AscendFi dashboard at mobile width with stacked financial summary cards" width="100%" />
 
 ## Known Limitations
 
@@ -473,8 +539,8 @@ design references, not submitted application screenshots.
   pagination; only CSV is supported, not PDF or Excel.
 - The application supports INR only and does not include multi-currency
   conversion.
-- There is no automated frontend test suite, final screenshot set or generated
-  OpenAPI specification. API and database documentation are maintained manually.
+- There is no automated frontend test suite or generated OpenAPI specification.
+  API and database documentation are maintained manually.
 - Mongoose creates indexes automatically; there is no migration framework or
   seed-data script.
 
