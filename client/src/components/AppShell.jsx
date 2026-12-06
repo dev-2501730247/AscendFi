@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useBudgetNotifications } from '../hooks/useBudgetNotifications';
 import { Avatar } from './Avatar';
 import { BotanicalSprig } from './BotanicalSprig';
 import { InlineLoader } from './Loading';
@@ -43,6 +44,7 @@ const getInitialCollapsed = () => {
 export const AppShell = () => {
   const { user, isAdmin, logout } = useAuth();
   const { toast } = useToast();
+  useBudgetNotifications();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);

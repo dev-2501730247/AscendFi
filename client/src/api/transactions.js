@@ -21,4 +21,10 @@ export const transactionApi = {
     const { data } = await api.delete(`/transactions/${id}`);
     return data;
   },
+  exportCsv: async (params) => {
+    return api.get('/transactions/export', {
+      params,
+      responseType: 'blob',
+    });
+  },
 };

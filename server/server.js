@@ -1,3 +1,4 @@
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -46,6 +47,8 @@ const budgetRoutes = require('./routes/budgetRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const passport = require('./config/passport');
+const { initializeSocket } = require('./socket');
+const { registerBudgetEmailListener } = require('./services/emailNotifier');
 
 // Auth Routes
 app.use(passport.initialize());
@@ -109,7 +112,12 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   await connectDB();
-  return app.listen(PORT, () => {
+  registerBudgetEmailListener();
+
+  const httpServer = http.createServer(app);
+  initializeSocket(httpServer);
+
+  return httpServer.listen(PORT, () => {
     console.log(`AscendFi Server running on port ${PORT}`);
   });
 };

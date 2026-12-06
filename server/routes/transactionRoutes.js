@@ -2,6 +2,7 @@ const express = require('express');
 const {
   createTransaction,
   getTransactions,
+  exportTransactions,
   getTransaction,
   updateTransaction,
   deleteTransaction,
@@ -23,6 +24,8 @@ router
   .route('/')
   .post(createTransactionValidation, validate, createTransaction)
   .get(transactionQueryValidation, validate, getTransactions);
+
+router.get('/export', transactionQueryValidation, validate, exportTransactions);
 
 router
   .route('/:id')

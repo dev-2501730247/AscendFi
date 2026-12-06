@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const User = require('../../models/User');
 const Transaction = require('../../models/Transaction');
 const Budget = require('../../models/Budget');
+const BudgetAlert = require('../../models/BudgetAlert');
 
 const TEST_DB_URI = 'mongodb://127.0.0.1:27017/ascendfi_test';
 
@@ -29,11 +30,12 @@ const connectTestDatabase = async () => {
   });
 
   assertTestDatabase();
-  await Promise.all([User.init(), Transaction.init(), Budget.init()]);
+  await Promise.all([User.init(), Transaction.init(), Budget.init(), BudgetAlert.init()]);
 };
 
 const resetTestDatabase = async () => {
   assertTestDatabase();
+  await BudgetAlert.deleteMany({});
   await Transaction.deleteMany({});
   await Budget.deleteMany({});
   await User.deleteMany({});

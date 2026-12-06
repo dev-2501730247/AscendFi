@@ -1,5 +1,9 @@
 const Budget = require('../models/Budget');
 const { attachBudgetMetrics } = require('../services/budgetService');
+const {
+  evaluateBudgetsSafely,
+  resetBudgetAlerts,
+} = require('../services/budgetAlertService');
 const { getPagination } = require('../utils/finance');
 
 const duplicateBudgetMessage = 'A budget already exists for this category, month and year';
@@ -37,6 +41,7 @@ exports.createBudget = async (req, res) => {
   }
 
   const [budgetWithMetrics] = await attachBudgetMetrics(req.user.id, [budget]);
+  await evaluateBudgetsSafely(req.user.id, [budget]);
   return res.status(201).json({ status: 'success', data: budgetWithMetrics });
 };
 
@@ -123,6 +128,10 @@ exports.updateBudget = async (req, res) => {
   const nextCategory = updates.category !== undefined ? updates.category : budget.category;
   const nextMonth = updates.month !== undefined ? updates.month : budget.month;
   const nextYear = updates.year !== undefined ? updates.year : budget.year;
+  const scopeChanged =
+    nextCategory !== budget.category ||
+    nextMonth !== budget.month ||
+    nextYear !== budget.year;
 
   const duplicate = await Budget.exists({
     _id: { $ne: budget._id },
@@ -148,7 +157,18 @@ exports.updateBudget = async (req, res) => {
     throw error;
   }
 
+  if (scopeChanged) {
+    try {
+      await resetBudgetAlerts(budget._id);
+    } catch (error) {
+      if (process.env.NODE_ENV !== 'test') {
+        console.error(`Budget alert reset failed: ${error.message}`);
+      }
+    }
+  }
+
   const [budgetWithMetrics] = await attachBudgetMetrics(req.user.id, [budget]);
+  await evaluateBudgetsSafely(req.user.id, [budget]);
   return res.status(200).json({ status: 'success', data: budgetWithMetrics });
 };
 
@@ -160,6 +180,14 @@ exports.deleteBudget = async (req, res) => {
 
   if (!budget) {
     return res.status(404).json({ status: 'error', message: 'Budget not found' });
+  }
+
+  try {
+    await resetBudgetAlerts(budget._id);
+  } catch (error) {
+    if (process.env.NODE_ENV !== 'test') {
+      console.error(`Budget alert cleanup failed: ${error.message}`);
+    }
   }
 
   return res.status(200).json({ status: 'success', message: 'Budget deleted' });

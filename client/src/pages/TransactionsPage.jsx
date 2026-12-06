@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   Pencil,
   Plus,
   RotateCcw,
@@ -16,6 +17,7 @@ import { getApiError } from '../api/client';
 import { transactionApi } from '../api/transactions';
 import { CategoryBadge, TypeBadge } from '../components/Badges';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { InlineLoader } from '../components/Loading';
 import { EmptyState, ErrorState } from '../components/States';
 import { PageHeader } from '../components/PageHeader';
 import { TransactionModal } from '../components/TransactionModal';
@@ -39,10 +41,8 @@ const DEFAULT_QUERY = {
   limit: 10,
 };
 
-const buildParams = (query) => {
+const buildFilterParams = (query) => {
   const params = {
-    page: query.page,
-    limit: query.limit,
     sortBy: query.sortBy,
     sortOrder: query.sortOrder,
   };
@@ -54,6 +54,12 @@ const buildParams = (query) => {
 
   return params;
 };
+
+const buildParams = (query) => ({
+  ...buildFilterParams(query),
+  page: query.page,
+  limit: query.limit,
+});
 
 const getSortIcon = (query, field) => {
   if (query.sortBy !== field) return ArrowUpDown;
@@ -87,6 +93,7 @@ export const TransactionsPage = () => {
   const [editor, setEditor] = useState({ open: false, transaction: null });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const loadTransactions = useCallback(async () => {
     setLoading(true);
@@ -160,6 +167,34 @@ export const TransactionsPage = () => {
     setQuery((current) => ({ ...current, page: nextPage }));
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+
+    try {
+      const response = await transactionApi.exportCsv(buildFilterParams(query));
+      const disposition = response.headers?.['content-disposition'] || '';
+      const filenameMatch = disposition.match(/filename="?([^";]+)"?/i);
+      const filename =
+        filenameMatch?.[1] || `ascendfi-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+      const url = window.URL.createObjectURL(
+        new Blob([response.data], { type: 'text/csv;charset=utf-8' })
+      );
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
+      toast.success('CSV export downloaded.');
+    } catch (exportError) {
+      toast.error(getApiError(exportError, 'Could not export your transactions.'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -206,14 +241,29 @@ export const TransactionsPage = () => {
         title="Transactions"
         subtitle="Every entry, in one place. Filter, sort and keep your records tidy."
         actions={
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setEditor({ open: true, transaction: null })}
-          >
-            <Plus size={17} aria-hidden="true" />
-            Add transaction
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleExport}
+              disabled={exporting}
+            >
+              {exporting ? (
+                <InlineLoader label="Exporting transactions" />
+              ) : (
+                <Download size={17} aria-hidden="true" />
+              )}
+              {exporting ? 'Exporting...' : 'Export CSV'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setEditor({ open: true, transaction: null })}
+            >
+              <Plus size={17} aria-hidden="true" />
+              Add transaction
+            </button>
+          </>
         }
       />
 

@@ -2,6 +2,18 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const { clearAuthCookie, generateToken } = require('../utils/auth');
 
+const toAuthUser = (user) => {
+  const source = user.toObject ? user.toObject() : user;
+
+  return {
+    id: String(source._id || source.id),
+    name: source.name,
+    email: source.email,
+    role: source.role,
+    createdAt: source.createdAt,
+  };
+};
+
 exports.register = async (req, res) => {
   const { name, email, password } = req.body;
   const normalizedEmail = email.toLowerCase();
@@ -30,7 +42,7 @@ exports.register = async (req, res) => {
   }
 
   generateToken(res, user._id, user.role);
-  return res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role });
+  return res.status(201).json(toAuthUser(user));
 };
 
 exports.login = async (req, res) => {
@@ -48,7 +60,7 @@ exports.login = async (req, res) => {
   }
 
   generateToken(res, user._id, user.role);
-  return res.status(200).json({ id: user._id, name: user.name, email: user.email, role: user.role });
+  return res.status(200).json(toAuthUser(user));
 };
 
 exports.logout = (req, res) => {
@@ -63,5 +75,5 @@ exports.me = async (req, res) => {
     return res.status(401).json({ status: 'error', message: 'Not authorized, user not found' });
   }
 
-  return res.status(200).json(user);
+  return res.status(200).json(toAuthUser(user));
 };

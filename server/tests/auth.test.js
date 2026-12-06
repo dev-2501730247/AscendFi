@@ -156,6 +156,43 @@ describe('Auth Endpoints', () => {
     expect(res.headers['set-cookie'][0]).toMatch(/^jwt=;/);
   });
 
+  it('should return consistent user fields from register, login and me', async () => {
+    const credentials = {
+      name: 'Consistent User',
+      email: 'consistent@example.com',
+      password: VALID_PASSWORD,
+    };
+    const registerRes = await post('/api/auth/register').send(credentials);
+    const loginRes = await post('/api/auth/login').send({
+      email: credentials.email,
+      password: credentials.password,
+    });
+    const meRes = await get('/api/auth/me').set('Cookie', registerRes.headers['set-cookie']);
+    const expectedKeys = ['createdAt', 'email', 'id', 'name', 'role'];
+
+    expect(registerRes.statusCode).toEqual(201);
+    expect(loginRes.statusCode).toEqual(200);
+    expect(meRes.statusCode).toEqual(200);
+
+    [registerRes, loginRes, meRes].forEach((response) => {
+      expect(Object.keys(response.body).sort()).toEqual(expectedKeys);
+      expect(response.body).toMatchObject({
+        name: credentials.name,
+        email: credentials.email,
+        role: 'user',
+      });
+      expect(response.body.id).toMatch(/^[a-f0-9]{24}$/);
+      expect(response.body).not.toHaveProperty('_id');
+      expect(response.body).not.toHaveProperty('password');
+      expect(response.body).not.toHaveProperty('githubId');
+    });
+
+    expect(loginRes.body.id).toEqual(registerRes.body.id);
+    expect(meRes.body.id).toEqual(registerRes.body.id);
+    expect(loginRes.body.createdAt).toEqual(registerRes.body.createdAt);
+    expect(meRes.body.createdAt).toEqual(registerRes.body.createdAt);
+  });
+
   it('should fetch current user profile when authenticated', async () => {
     const regRes = await post('/api/auth/register').send({
       name: 'Test User',
