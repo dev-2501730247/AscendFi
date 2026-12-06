@@ -26,9 +26,9 @@ const registerBudgetEmailListener = ({ service = emailService } = {}) => {
         name: user.name,
         alert,
       });
-    } catch (error) {
+    } catch {
       if (process.env.NODE_ENV !== 'test') {
-        console.error(`Budget email delivery failed: ${error.message}`);
+        console.error('Budget email delivery failed');
       }
     }
   };
