@@ -1,4 +1,5 @@
 const http = require('http');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -15,12 +16,17 @@ const { getAllowedOrigins, validateEnv } = require('./config/env');
 validateEnv();
 
 const app = express();
+const clientDistPath = path.resolve(__dirname, '../client/dist');
 
-const trustProxy = process.env.TRUST_PROXY;
+const trustProxy = (process.env.TRUST_PROXY || '').trim().toLowerCase();
 if (trustProxy === 'true') {
   app.set('trust proxy', 1);
-} else if (/^\d+$/.test(trustProxy || '')) {
+} else if (trustProxy === 'false') {
+  app.set('trust proxy', false);
+} else if (/^\d+$/.test(trustProxy)) {
   app.set('trust proxy', Number(trustProxy));
+} else if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
 }
 
 // Security and standard middleware
@@ -70,11 +76,37 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 404 Route Handler
-app.use((req, res, next) => {
+// API 404 Handler
+app.use('/api', (req, res) => {
   res.status(404).json({
     status: 'error',
     message: 'API route not found',
+  });
+});
+
+// Serve the compiled React app in production.
+if (process.env.NODE_ENV === 'production') {
+  const clientIndexPath = path.join(clientDistPath, 'index.html');
+
+  app.use(express.static(clientDistPath));
+  app.get(/.*/, (req, res, next) => {
+    if (req.path.startsWith('/socket.io') || !req.accepts('html') || path.extname(req.path)) {
+      return next();
+    }
+
+    return res.sendFile(clientIndexPath, (error) => {
+      if (error) {
+        next(error);
+      }
+    });
+  });
+}
+
+// Non-API 404 Handler
+app.use((req, res) => {
+  res.status(404).json({
+    status: 'error',
+    message: 'Route not found',
   });
 });
 
