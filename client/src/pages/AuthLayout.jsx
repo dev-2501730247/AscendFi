@@ -51,8 +51,6 @@ export const AuthLayout = ({ children }) => (
           </div>
         ))}
       </div>
-
-      <p className="auth-visual__footer">Track. Manage. Ascend.</p>
     </section>
 
     <section className="auth-panel">
@@ -62,7 +60,6 @@ export const AuthLayout = ({ children }) => (
         </Link>
       </div>
       <div className="auth-card">{children}</div>
-      <p className="auth-panel__note">Your session is protected by a secure HTTP-only cookie.</p>
     </section>
   </div>
 );

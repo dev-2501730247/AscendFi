@@ -195,17 +195,6 @@
   font-size: 0.74rem;
 }
 
-.auth-visual__footer {
-  position: relative;
-  z-index: 1;
-  margin-top: clamp(28px, 4vh, 46px);
-  color: var(--text-subtle);
-  font-size: 0.66rem;
-  font-weight: 750;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-}
-
 .auth-panel {
   display: flex;
   flex-direction: column;
@@ -216,7 +205,7 @@
 }
 
 .auth-panel__top {
-  display: flex;
+  display: none;
   justify-content: flex-end;
   min-height: 34px;
 }
@@ -285,14 +274,6 @@
 .auth-switch a:hover {
   color: var(--accent-strong);
   text-decoration-color: currentColor;
-}
-
-.auth-panel__note {
-  margin: auto auto 0;
-  padding-top: 22px;
-  color: var(--text-subtle);
-  font-size: 0.67rem;
-  text-align: center;
 }
 
 .oauth .btn {
@@ -982,6 +963,7 @@
   }
 
   .auth-panel__top {
+    display: flex;
     align-self: stretch;
     justify-content: center;
   }
