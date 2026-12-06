@@ -4,3 +4,7 @@ node_modules/
 dist/
 build/
 *.log
+
+# Local AI coding instructions
+CLAUDE.md
+AGENTS.md
